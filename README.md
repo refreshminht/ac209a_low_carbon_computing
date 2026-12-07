@@ -55,7 +55,7 @@ pip install -r requirements.txt
 mkdir -p data/raw
 curl -fL -o data/raw/PJM.xlsx "https://www.eia.gov/electricity/gridmonitor/knownissues/xls/PJM.xlsx"
 
-# 3. launch Jupyter and run notebooks 01 to 06 in order
+# 3. launch Jupyter and run notebooks
 uv run jupyter lab
 ```
 
@@ -69,7 +69,21 @@ jupyter nbconvert --to notebook --execute --inplace \
     03_ridge_regression.ipynb \
     04_random_forest.ipynb \
     05_gradient_boosting.ipynb \
-    06_lambdarank.ipynb
+    06_lambdarank.ipynb \
+    cs1090a_ms4_main_group14.ipynb
 ```
 
-A full run takes roughly 45 to 60 minutes on 8 CPU cores, mostly due to the hyperparameter tuning in notebooks involving the ensemble methods.
+A full run takes roughly 45 to 60 minutes on 8 CPU cores, mostly due to the hyperparameter tuning in notebooks 03–06.
+
+### Notebooks
+
+- `01_data_cleaning.ipynb`: builds `data/processed/pjm_clean.csv` and `pjm_model.csv` from the raw EIA-930 file.
+- `02_eda_baseline_modeling.ipynb`: exploratory data analysis and the linear regression baseline.
+- `03_ridge_regression.ipynb`, `04_random_forest.ipynb`, `05_gradient_boosting.ipynb`, `06_lambdarank.ipynb`: tune one candidate each and compare it with the earlier models on the validation period.
+- `cs1090a_ms4_main_group14.ipynb`: It runs the whole project end to end: 
+  - loads the processed data (running notebook 01 first if those files are missing),
+  - summarizes the EDA,
+  - retrains all five candidates with the tuned configurations from the side notebooks,
+  - documents the model selection,
+  - refits the winner on train + validation, and 
+  - evaluates it once on the held-out test period.
