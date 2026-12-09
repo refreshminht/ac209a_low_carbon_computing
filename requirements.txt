@@ -1,8 +1,11 @@
-pandas
-numpy
-matplotlib
-seaborn
-openpyxl
-jupyter
-scikit-learn
-requests
+# Pinned export of the uv.lock environment (Python 3.14). uv is the source of truth:
+# dependencies are declared in pyproject.toml and resolved in uv.lock.
+pandas==3.1.1
+numpy==2.5.4
+matplotlib==3.11.2
+seaborn==0.13.2
+openpyxl==3.1.5
+jupyter==1.1.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+patsy==1.0.3
