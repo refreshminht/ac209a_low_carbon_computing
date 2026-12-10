@@ -5,23 +5,14 @@
     department: "Group 14",
     institution: "Harvard University",
     location: "Cambridge, MA",
-    country: "United States"
+    country: "United States",
   ),
 )
 
 #let authors = (
-  (name: "Minh-Thy Tyler",
-   affl: "harvard",
-   email: "minhthytyler@g.harvard.edu",
-   equal: true),
-  (name: "Gabe Gonzalez",
-   affl: "harvard",
-   email: "ggonzalez@g.harvard.edu",
-   equal: true),
-  (name: "Noah Schiro",
-   affl: "harvard",
-   email: "noahschiro@g.harvard.edu",
-   equal: true),
+  (name: "Minh-Thy Tyler", affl: "harvard", email: "minhthytyler@g.harvard.edu", equal: true),
+  (name: "Gabe Gonzalez", affl: "harvard", email: "ggonzalez@g.harvard.edu", equal: true),
+  (name: "Noah Schiro", affl: "harvard", email: "noahschiro@g.harvard.edu", equal: true),
 )
 
 #show: neurips2026.with(
@@ -31,8 +22,24 @@
   abstract: [todo],
   bibliography: bibliography("main.bib"),
   bibliography-opts: (title: none, full: true),
-  accepted: none,  // false = anonymous double-blind mode (hides authors)
+  accepted: none, // false = anonymous double-blind mode (hides authors)
 )
+
+#show ref: it => {
+  let el = it.element
+  if el != none and el.func() == figure {
+    strong(it)
+  } else {
+    it
+  }
+}
+
+#show figure.caption: it => {
+  strong(it.supplement)
+  strong([ #it.counter.display(it.numbering)])
+  it.separator
+  it.body
+}
 
 = Background
 
@@ -68,18 +75,123 @@ Training-period EDA shaped three modeling decisions. First, the cleanest hours v
 
 = Methods
 
-- mention the 5 models we used. (each def needs a citation)
-  - mention that LambdaRank is the AC209a extension
-- mention the feature engineering specific to each one, transformations, one hot
-encoding, etc. (these probably need citations. Like why we use one-hot for RF is
-probably a paper)
-- mention methodological practices such as evaluation with CV, why we chose RMSE,
-why precision\@4, etc. (these probably need citations)
+== Feature Engineering and Preprocessing
+Building on our EDA, we constructed seven numerical predictors: day-ahead demand forecasts and 48-hour lagged measurements of demand, natural gas generation, nuclear generation, wind generation, solar generation, and carbon intensity. This feature set captures recurring temporal patterns and historical grid conditions without relying on same-day measurements unavailable at scheduling time. Calendar features included hour of day, season, and a weekend indicator to capture temporal patterns identified during our EDA.
+
+For our linear regression and ridge regression models, we standardized numerical variables and dummy-encoded categorical variables, including our hour-by-season and hour-by-weekend interactions. Standardization accounts for Ridge regression's sensitivity to predictor scale @hastie2009elements. These interactions allow hourly carbon intensity patterns to vary across seasons and day types. For our tree-based models, we retained the original numerical scales, encoded hour as an integer, and one-hot encoded our season predictor. Since decision trees can capture nonlinear relationships and interactions through successive splits, explicit interaction terms were unnecessary @hastie2009elements. Lastly, all fitted preprocessing transformations were learned only from the corresponding training dataset to prevent data leakage.
+
+== Candidate Models
+We considered five models with varying levels of complexity.
+
+- *Multiple Linear Regression:* Our Milestone 3 baseline estimates carbon intensity as a linear combination of predictors by minimizing the residual sum of squares @hastie2009elements. Its interpretability provides a useful reference model for evaluating our more complex models.
+
+- *Ridge Regression:* Ridge introduces an $L_2$ penalty on regression coefficients, shrinking their magnitudes to reduce sensitivity to multicollinearity @hoerl1970ridge. Ridge regression is particularly suitable given the strong correlations observed among our historical grid predictors.
+
+- *Random Forest:* Random Forest averages predictions from decision trees trained on bootstrap samples with randomized feature selection @breiman2001random. This captures nonlinear relationships and interactions while reducing individual tree variance.
+
+- *Gradient Boosting:* Gradient Boosting sequentially fits decision trees to improve predictions by minimizing a specified loss function @friedman2001greedy.
+
+- *LambdaRank:* Unlike the regression models, LambdaRank directly addresses the relative ordering of observations rather than predicting absolute carbon intensity @burges2006learning.
+
+== Learning-to-Rank: AC209A Extension
+Our methodological extension beyond the course material is LambdaRank, implemented using LightGBM @ke2017lightgbm. Each day forms a query group containing 24 hourly observations, with binary relevance labels that identify the four lowest-carbon hours.
+
+The LambdaRank model constructs pairwise ranking gradients weighted by how much changing an ordering affects a ranking-quality metric, such as normalized discounted cumulative gain (NDCG). If relevant observations are ordered incorrectly near the top of a ranking, they receive greater emphasis.
+
+This formulation aligns with our scheduling objective: identifying the four cleanest hours does not require accurate predictions of their absolute carbon intensities. With LambdaRank, we select the four highest-scoring hours, whereas regression-based models select the four lowest predicted intensities.
+
+== Training and Evaluation
+
+For our training-validation-test split, we partitioned complete days chronologically into approximately 70% training, 15% validation, and 15% testing. Days containing missing predictor values were excluded to preserve complete daily scheduling groups.
+
+For hyperparameter tuning, we used 5-fold cross-validation (CV) within the training period, with each fold consisting of a contiguous block of days @hastie2009elements. Entire days were kept together to preserve the daily ranking structure. Although this approach does not strictly replicate forward-looking forecasting, our subsequent chronological validation and testing provide out-of-sample temporal evaluations.
+
+We selected the Ridge regularization parameter by minimizing mean cross-validation RMSE over 25 logarithmically spaced values. We tuned Random Forest and Gradient Boosting sequentially over their key hyperparameters using RMSE, while LambdaRank was tuned using Precision\@4.
+
+#v(8pt)
+
+#figure(
+  {
+    set text(size: 9pt)
+    table(
+      columns: (1fr, 2.5fr),
+      align: (left, left),
+      inset: (x: 6pt, y: 4pt),
+      stroke: none,
+
+      table.hline(stroke: 1pt),
+
+      table.header([*Model*], [*Final hyperparameters*]),
+
+      table.hline(stroke: 0.5pt),
+
+      [Linear Regression], [OLS with intercept],
+      [Ridge], [$alpha = 56.2341$],
+      [Random Forest], [100 trees, depth 12, minimum leaf size 2, feature fraction 0.75],
+      [Gradient Boosting], [100 trees, learning rate 0.2, depth 2],
+      [LambdaRank], [15 leaves, learning rate 0.1, 50 trees],
+
+      table.hline(stroke: 1pt),
+    )
+  },
+  kind: table,
+  caption: [Final model configurations selected using training-period cross-validation, except for the untuned linear regression baseline.],
+) <tab-hyperparameters>
+
+#v(8pt)
+
+We evaluated regression accuracy using root mean squared error (RMSE), mean absolute error (MAE), and $R^2$. We prioritized RMSE during regression model tuning to penalize larger prediction errors and used Precision\@4 to directly evaluate scheduling performance @manning2008information.
+
+$ "Precision@4"_d = frac(|S_d inter T_d|, 4) $
+
+where $S_d$ denotes the four selected hours and $T_d$ denotes the four actual lowest-carbon hours on day $d$. We average this metric across days.
+
+We additionally evaluated estimated emissions against random scheduling, fixed overnight scheduling, 48-hour persistence, and an ideal schedule with perfect knowledge of carbon intensity. We selected the model based on validation performance, refitted it on the combined training and validation periods with unchanged hyperparameters, and evaluated it once on the held-out test period.
 
 = Results and interpretation
 
-- show the graphs
-- talk about why we think ridge does the best
+== Validation Performance and Model Selection
+
+As shown in @fig-validation-precision, Ridge regression achieved the highest Precision\@4 among our candidate models at 47.10%, followed by multiple linear regression at 46.43%, Gradient Boosting at 43.34%, Random Forest at 41.31%, and LambdaRank at 37.84%.
+
+#figure(
+  image("../presentation_figures/figure3_validation_precision.png", width: 100%),
+  caption: [Validation Precision\@4 across candidate models and scheduling benchmarks over 259 complete days.],
+) <fig-validation-precision>
+
+Compared to our Milestone 3 linear regression baseline, Ridge improved Precision\@4 by 0.67 percentage points. Although modest, this improvement gave Ridge the highest validation Precision\@4 and estimated emissions savings of 3.16% relative to fixed overnight scheduling.
+
+Interestingly, despite directly optimizing a ranking-based objective, LambdaRank underperformed all four regression models. These results show that greater model complexity and closer alignment between the training objective and scheduling task do not necessarily improve out-of-sample performance.
+
+== Understanding Ridge Regression's Performance
+
+One possible explanation for Ridge's performance is its ability to reduce sensitivity to multicollinearity among our historical grid predictors. As shown in @fig-coefficient-stability, Ridge reduced coefficient variability across cross-validation folds for six of the seven numerical predictors; lagged wind generation was the only exception.
+
+#figure(
+  image("../presentation_figures/figure4_coefficient_stability.png", width: 100%),
+  caption: [Comparison of standardized coefficient variability across cross-validation folds for linear and Ridge regression. Lower values indicate greater coefficient stability.],
+) <fig-coefficient-stability>
+
+Greater coefficient stability suggests that Ridge is less sensitive to changes in the training data. Regularization may have also reduced fluctuations in predicted carbon intensity that could otherwise change the ordering of hours with similar intensities.
+
+Furthermore, our explicit hour-by-season and hour-by-weekend interactions, combined with our 48-hour lagged predictors, captured recurring patterns in grid carbon intensity. This may explain why the additional flexibility of Random Forest and Gradient Boosting did not improve validation performance.
+
+Given its scheduling performance, coefficient stability, and relatively simple structure, we selected Ridge as our final model.
+
+== Held-Out Test Performance
+
+After refitting Ridge on the combined training and validation periods, we evaluated its performance on 256 previously unseen days. Our final model achieved a Precision\@4 of 53.22%, correctly identifying approximately 2.13 of the four cleanest hours per day. In comparison, 48-hour persistence achieved 51.27%, random scheduling achieved 16.67%, and fixed overnight scheduling achieved only 5.57%. Ridge also achieved a test $R^2$ of 0.7552.
+
+#figure(
+  image("../presentation_figures/figure5_test_emissions_savings.png", width: 100%),
+  caption: [Estimated emissions savings relative to fixed overnight scheduling across the held-out test period. The ideal schedule represents the maximum achievable savings under our simulation assumptions.],
+) <fig-test-emissions>
+
+As shown in @fig-test-emissions, Ridge reduced estimated emissions by 7.47% compared with fixed overnight scheduling, 6.17% relative to random scheduling, and 0.41% compared with 48-hour persistence. Furthermore, Ridge captured 81.07% of the maximum possible emissions savings relative to overnight scheduling and produced lower estimated emissions than overnight scheduling on 90.23% of the test days.
+
+Estimated emissions savings relative to overnight scheduling also vary by season, reaching 9.93% in spring, 8.48% in winter, 7.01% in fall, and 5.38% in summer. These findings are consistent with our EDA, which identified afternoon hours as generally cleaner during winter and spring. However, Ridge did not outperform 48-hour persistence during summer, showing how its advantages vary across seasonal grid conditions.
+
+Although the improvement over persistence was relatively small, these results demonstrate the potential benefits of adaptive scheduling while highlighting persistence as a competitive benchmark. Moreover, our results show that identifying all four cleanest hours is not necessary to achieve substantial estimated emissions savings.
 
 = Conclusions
 

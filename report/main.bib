@@ -1,13 +1,6 @@
-% need a citation for:
-% - linear regression
-% - ridge regression
-% - lambda rank
-% - random forest
-% - gradient boosting
-% - "https://huggingface.co/meta-llama/Llama-3.1-405B"
-% - something for data center build out - DONE
-% - our data source - DONE
-
+% ==================================================
+% Background and Data Sources
+% ==================================================
 
 @misc{radovanovic2021carbon,
   author = {Radovanovic, Ana and Koningstein, Ross and Schneider, Ian and Chen, Bokan and Duarte, Alexandre and Roy, Binz and Xiao, Diyue and Haridasan, Maya and Hung, Patrick and Care, Nick and Talukdar, Saurav and Mullen, Eric and Smith, Kendal and Cottman, MariEllen and Cirne, Walfredo},
@@ -31,7 +24,111 @@
 @misc{eia2026pjm,
   author = {{U.S. Energy Information Administration}},
   title = {{PJM} [Data set]},
-  howpublished = {\url{https://www.eia.gov/electricity/gridmonitor/knownissues/xls/PJM.xlsx}},
+  url = {https://www.eia.gov/electricity/gridmonitor/knownissues/xls/PJM.xlsx},
   note = {Retrieved November 2, 2026},
   year = {2026}
+}
+
+% ==================================================
+% Multiple Linear Regression
+% ==================================================
+
+@book{hastie2009elements,
+  author = {Hastie, Trevor and Tibshirani, Robert and Friedman, Jerome},
+  title = {The Elements of Statistical Learning: Data Mining, Inference, and Prediction},
+  edition = {2},
+  publisher = {Springer},
+  year = {2009},
+  doi = {10.1007/978-0-387-84858-7}
+}
+
+% ==================================================
+% Ridge Regression
+% ==================================================
+
+@article{hoerl1970ridge,
+  author = {Hoerl, Arthur E. and Kennard, Robert W.},
+  title = {Ridge Regression: Biased Estimation for Nonorthogonal Problems},
+  journal = {Technometrics},
+  volume = {12},
+  number = {1},
+  pages = {55--67},
+  year = {1970},
+  doi = {10.1080/00401706.1970.10488634}
+}
+
+% ==================================================
+% Random Forest
+% ==================================================
+
+@article{breiman2001random,
+  author = {Breiman, Leo},
+  title = {Random Forests},
+  journal = {Machine Learning},
+  volume = {45},
+  pages = {5--32},
+  year = {2001},
+  doi = {10.1023/A:1010933404324}
+}
+
+% ==================================================
+% Gradient Boosting
+% ==================================================
+
+@article{friedman2001greedy,
+  author = {Friedman, Jerome H.},
+  title = {Greedy Function Approximation: A Gradient Boosting Machine},
+  journal = {The Annals of Statistics},
+  volume = {29},
+  number = {5},
+  pages = {1189--1232},
+  year = {2001},
+  doi = {10.1214/aos/1013203451}
+}
+
+% ==================================================
+% LambdaRank
+% ==================================================
+
+@inproceedings{burges2006learning,
+  author = {Burges, Christopher J. C. and Ragno, Robert and Le, Quoc V.},
+  title = {Learning to Rank with Nonsmooth Cost Functions},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {19},
+  year = {2006}
+}
+
+% ==================================================
+% LightGBM
+% ==================================================
+
+@inproceedings{ke2017lightgbm,
+  author = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
+  title = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {30},
+  year = {2017}
+}
+
+% ==================================================
+% Llama 3.1 405B
+% ==================================================
+
+@misc{meta2024llama,
+  author = {{Meta AI}},
+  title = {{Llama 3.1 405B} Model Card},
+  year = {2024},
+  url = {https://huggingface.co/meta-llama/Llama-3.1-405B}
+}
+
+% ==================================================
+% Precision at K / Information Retrieval
+% ==================================================
+
+@book{manning2008information,
+  author = {Manning, Christopher D. and Raghavan, Prabhakar and Schütze, Hinrich},
+  title = {Introduction to Information Retrieval},
+  publisher = {Cambridge University Press},
+  year = {2008},
+  url = {https://nlp.stanford.edu/IR-book/}
 }
