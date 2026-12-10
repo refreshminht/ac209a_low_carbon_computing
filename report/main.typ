@@ -219,4 +219,4 @@ Our project connects to a broader question in sustainable computing. How much ad
 
 #heading(numbering: none)[Use of Generative AI]
 
-We used Claude @anthropic2026claude to help write and debug analysis and figure code, check numerical results, and give feedback and wording suggestions on the report. All modeling decisions, results, and conclusions are our own.
+We used Claude @anthropic2026claude and GLM-5 @zai2026glm5 to help write and debug analysis and figure code, check numerical results, and give feedback and wording suggestions on the report. All modeling decisions, results, and conclusions are our own.
