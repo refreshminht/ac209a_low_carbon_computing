@@ -8,7 +8,7 @@ AC209A — Fall 2026
 
 **Research Question:** Can we predict the lowest-carbon hours of the electricity grid one day in advance accurately enough to reduce estimated emissions from flexible data-center workloads?
 
-We plan to use hourly electricity data for the PJM balancing authority to estimate and predict grid carbon intensity. We will then simulate scheduling a flexible computing workload during predicted lower-carbon hours and compare its estimated emissions with an immediate-start schedule and an ideal schedule based on observed carbon intensity.
+We use hourly electricity data for the PJM balancing authority to predict each day's four lowest-carbon hours. We then simulate scheduling a flexible four-hour computing workload in the predicted hours and compare its estimated emissions with fixed overnight scheduling, 48-hour persistence, random scheduling, and an ideal schedule based on observed carbon intensity.
 
 ## Data
 
@@ -19,8 +19,6 @@ Our primary source is the **U.S. Energy Information Administration’s EIA-930 d
 - **Study period:** January 1, 2022 – October 31, 2026 (1,744 complete days)
 - **Unit of observation:** One hour in the PJM balancing authority
 - **Cleaned dataset dimensions:** 41,856 hourly observations × 25 columns (`pjm_clean.csv`), extended to 33 columns with lagged features and labels (`pjm_model.csv`)
-
-Weather data may be added if suitable predictors available at prediction time can be obtained.
 
 ### Data access
 
@@ -35,13 +33,13 @@ curl -fL -o data/raw/PJM.xlsx "https://www.eia.gov/electricity/gridmonitor/known
 
 ### Carbon Intensity Calculation
 
-Before calculating carbon intensity, we will verify that electricity-generation data and emissions factors use compatible units. Fuel-based emissions factors cannot be applied directly to electricity generation without an appropriate conversion. We will also document how electricity imports and exports are handled and whether our target represents production-based or consumption-based carbon intensity.
+Our target is EIA's estimated hourly production-based carbon intensity (lbs CO2/kWh), which measures emissions from electricity generated within PJM without adjusting for imports or exports. Notebook 01 documents the unit checks and compares this measure with EIA's consumption-based intensity.
 
 ## Reproducing the Results
 
 The project runs on Python 3.14 with dependencies pinned in `pyproject.toml` and `uv.lock`.
 
-`requirements.txt` is a pinned export of the same environment for pip users. It is not recommended to use pip and only included to satisfy a rubric.
+`requirements.txt` is a pinned export of the same environment for pip users.
 
 ### Commands
 
