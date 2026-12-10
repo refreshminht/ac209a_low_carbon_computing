@@ -106,7 +106,7 @@ For our training-validation-test split, we partitioned complete days chronologic
 
 For hyperparameter tuning, we used 5-fold cross-validation (CV) within the training period, with each fold consisting of a contiguous block of days @hastie2009elements. Entire days were kept together to preserve the daily ranking structure. Although this approach does not strictly replicate forward-looking forecasting, our subsequent chronological validation and testing provide out-of-sample temporal evaluations.
 
-We selected the Ridge regularization parameter by minimizing mean cross-validation RMSE over 25 logarithmically spaced values. We tuned Random Forest and Gradient Boosting sequentially over their key hyperparameters using RMSE, while LambdaRank was tuned using Precision\@4. We implemented the regression and tree-based models in scikit-learn @pedregosa2011scikit and LambdaRank in LightGBM @ke2017lightgbm.
+We selected the Ridge regularization parameter by minimizing mean cross-validation RMSE over 25 logarithmically spaced values. We tuned Random Forest and Gradient Boosting sequentially over their key hyperparameters using RMSE, while LambdaRank was tuned using Precision\@4. We implemented the regression and tree-based models in scikit-learn @pedregosa2011scikit and LambdaRank in LightGBM @ke2017lightgbm. The final configurations are listed in @tab-hyperparameters.
 
 #v(8pt)
 
