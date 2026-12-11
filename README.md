@@ -68,7 +68,8 @@ jupyter nbconvert --to notebook --execute --inplace \
     04_random_forest.ipynb \
     05_gradient_boosting.ipynb \
     06_lambdarank.ipynb \
-    cs1090a_ms4_main_group14.ipynb
+    cs1090a_ms4_main_group14.ipynb \
+    07_timesfm_zero_shot.ipynb
 ```
 
 A full run takes roughly 45 to 60 minutes on 8 CPU cores, mostly due to the hyperparameter tuning in notebooks 03–06.
@@ -85,3 +86,4 @@ A full run takes roughly 45 to 60 minutes on 8 CPU cores, mostly due to the hype
   - documents the model selection,
   - refits the winner on train + validation, and 
   - evaluates it once on the held-out test period.
+- `07_timesfm_zero_shot.ipynb`: *extension completely out of scope of this class but I was curious* evaluates Google's TimesFM 2.5 time-series foundation model zero-shot (no fitting or tuning) on the validation and test periods under the same 48-hour information cutoff, and compares it with the tuned candidates and benchmarks.
